@@ -478,7 +478,14 @@ public class StegSolve extends JFrame
     /**
     * @param args the command line arguments
     */
-    public static void main(String args[]) {
-        EventQueue.invokeLater(() -> new StegSolve().setVisible(true));
+    public static void main(String[] args) {
+        EventQueue.invokeLater(() ->
+            {
+                final StegSolve stegSolve = new StegSolve();
+                final String filePathFromArgs = String.join(" ", args);
+                if (!filePathFromArgs.isEmpty()) stegSolve.loadImage(filePathFromArgs);
+                stegSolve.setVisible(true);
+            }
+        );
     }
 }
