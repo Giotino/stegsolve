@@ -42,6 +42,10 @@ public class Extract extends javax.swing.JFrame {
      */
     private boolean rowFirst = true;
     /**
+     * Boolean option - append the alpha channel after the colour channels?
+     */
+    private boolean alphaLast = false;
+    /**
      * Variable indicating the order of red, blue and green
      * components to examine
      */
@@ -128,6 +132,7 @@ public class Extract extends javax.swing.JFrame {
         else rowFirst = false;
         if(LSBButton.isSelected()) lsbFirst = true;
         else lsbFirst = false;
+        alphaLast = alphaLastBox.isSelected();
         if(RGBButton.isSelected()) rgbOrder = 1;
         else if (RBGButton.isSelected()) rgbOrder = 2;
         else if (GRBButton.isSelected()) rgbOrder = 3;
@@ -184,9 +189,10 @@ public class Extract extends javax.swing.JFrame {
      */
     private void extractBits(int nextByte)
     {
+        if(!alphaLast)
+            extractAlpha(nextByte);
         if(lsbFirst)
         {
-            extract8Bits(nextByte,1<<24);
             switch(rgbOrder)
             {
                 case 1: //rgb
@@ -223,7 +229,6 @@ public class Extract extends javax.swing.JFrame {
         }
         else
         {
-            extract8Bits(nextByte,1<<31);
             switch(rgbOrder)
             {
                 case 1: //rgb
@@ -258,6 +263,20 @@ public class Extract extends javax.swing.JFrame {
                     break;
             }
         }
+        if(alphaLast)
+            extractAlpha(nextByte);
+    }
+
+    /**
+     * Extracts the alpha bits before or after the colour channels
+     * @param nextByte the byte to extract bits from
+     */
+    private void extractAlpha(int nextByte)
+    {
+        if(lsbFirst)
+            extract8Bits(nextByte,1<<24);
+        else
+            extract8Bits(nextByte,1<<31);
     }
 
     /**
@@ -459,6 +478,7 @@ public class Extract extends javax.swing.JFrame {
         bitOrderLabel = new javax.swing.JLabel();
         MSBButton = new javax.swing.JRadioButton();
         LSBButton = new javax.swing.JRadioButton();
+        alphaLastBox = new javax.swing.JCheckBox();
         bitPlaneOrderPanel = new javax.swing.JPanel();
         bitPlaneOrderLabel = new javax.swing.JLabel();
         RGBButton = new javax.swing.JRadioButton();
@@ -699,7 +719,7 @@ public class Extract extends javax.swing.JFrame {
 
         orderSettingsPanel.add(extractByPanel);
 
-        bitOrderPanel.setPreferredSize(new java.awt.Dimension(250, 41));
+        bitOrderPanel.setPreferredSize(new java.awt.Dimension(250, 62));
         bitOrderPanel.setLayout(new java.awt.FlowLayout(java.awt.FlowLayout.LEFT));
 
         bitOrderLabel.setText("Bit Order");
@@ -713,6 +733,9 @@ public class Extract extends javax.swing.JFrame {
         bitGroup.add(LSBButton);
         LSBButton.setText("LSB First");
         bitOrderPanel.add(LSBButton);
+
+        alphaLastBox.setText("Alpha Last");
+        bitOrderPanel.add(alphaLastBox);
 
         orderSettingsPanel.add(bitOrderPanel);
 
@@ -924,6 +947,7 @@ public class Extract extends javax.swing.JFrame {
     private javax.swing.JCheckBox aba;
     private javax.swing.JPanel alphaBitPanel;
     private javax.swing.JLabel alphaLabel;
+    private javax.swing.JCheckBox alphaLastBox;
     private javax.swing.JCheckBox bb0;
     private javax.swing.JCheckBox bb1;
     private javax.swing.JCheckBox bb2;
